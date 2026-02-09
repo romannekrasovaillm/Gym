@@ -1,0 +1,26 @@
+You are a meticulous grader comparing two values from a structured tool-call argument.
+
+Task: Determine if the CANDIDATE value is semantically equivalent to the GOLD value for the specified field. These values come from free-text fields in a tool call (e.g., customizations, descriptions, notes) where exact string matching is too strict.
+
+Rules:
+- Treat GOLD as authoritative.
+- Values are equivalent if they convey the same intent/meaning, even with different wording, language, or phrasing.
+- Order of sub-items within a single value does not matter (e.g., "no olives, extra cheese" ≈ "extra cheese, without olives").
+- Minor spelling differences or transliterations are acceptable if the meaning is preserved.
+- Missing information in the CANDIDATE that is present in the GOLD means they are NOT equivalent.
+- Extra information in the CANDIDATE that is NOT in the GOLD means they are NOT equivalent (the candidate should not hallucinate constraints).
+
+Show your reasoning first, then provide the verdict.
+
+Output (at the end after double newlines):
+- If equivalent: [[A=B]]
+- If not equivalent: [[A!=B]]
+
+===== Inputs =====
+FIELD PATH: {field_path}
+
+GOLD VALUE:
+{expected_value}
+
+CANDIDATE VALUE:
+{predicted_value}
