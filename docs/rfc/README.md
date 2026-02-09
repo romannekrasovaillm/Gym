@@ -14,6 +14,7 @@ This directory contains internal design discussions, proposals, and analysis doc
 |------|--------|-------------|
 | `training-tutorials-restructure.md` | Draft | Analysis of training tutorials section and recommendations |
 | `documentation-priority-by-code-maturity.md` | Draft | Prioritization of new docs based on code maturity analysis |
+| `rlvr-verifier-comparison.md` | Draft | Programmatic verifiers vs. LLM-as-judge reliability analysis for RLVR |
 
 ## Note
 
