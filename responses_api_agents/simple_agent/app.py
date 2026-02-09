@@ -13,7 +13,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 import json
-from typing import List
+import logging
+from typing import List, Optional
 
 from fastapi import Request, Response
 from pydantic import ConfigDict, ValidationError
@@ -39,11 +40,14 @@ from nemo_gym.openai_utils import (
 )
 from nemo_gym.server_utils import get_response_json, raise_for_status
 
+logger = logging.getLogger(__name__)
+
 
 class SimpleAgentConfig(BaseResponsesAPIAgentConfig):
     resources_server: ResourcesServerRef
     model_server: ModelServerRef
     max_steps: int = None
+    verification_fallback_reward: Optional[float] = None
 
 
 class SimpleAgentRunRequest(BaseRunRequest):
@@ -164,14 +168,29 @@ class SimpleAgent(SimpleResponsesAPIAgent):
             body.model_dump() | {"response": await get_response_json(response)}
         )
 
-        verify_response = await self.server_client.post(
-            server_name=self.config.resources_server.name,
-            url_path="/verify",
-            json=verify_request.model_dump(),
-            cookies=cookies,
-        )
-        await raise_for_status(verify_response)
-        return SimpleAgentVerifyResponse.model_validate(await get_response_json(verify_response))
+        try:
+            verify_response = await self.server_client.post(
+                server_name=self.config.resources_server.name,
+                url_path="/verify",
+                json=verify_request.model_dump(),
+                cookies=cookies,
+            )
+            await raise_for_status(verify_response)
+            return SimpleAgentVerifyResponse.model_validate(await get_response_json(verify_response))
+        except Exception as e:
+            if self.config.verification_fallback_reward is None:
+                raise
+
+            logger.warning(
+                f"Verifier failed with {type(e).__name__}: {e}. "
+                f"Using fallback reward={self.config.verification_fallback_reward}"
+            )
+            return SimpleAgentVerifyResponse(
+                **verify_request.model_dump(),
+                reward=self.config.verification_fallback_reward,
+                verification_error=f"{type(e).__name__}: {e}",
+                verification_fallback_used=True,
+            )
 
 
 if __name__ == "__main__":

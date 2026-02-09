@@ -13,6 +13,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 from abc import abstractmethod
+from typing import Optional
 
 from fastapi import FastAPI
 from pydantic import BaseModel
@@ -42,6 +43,8 @@ class BaseVerifyRequest(BaseRunRequest):
 
 class BaseVerifyResponse(BaseVerifyRequest):
     reward: float
+    verification_error: Optional[str] = None
+    verification_fallback_used: bool = False
 
 
 class BaseSeedSessionRequest(BaseModel):
